@@ -9,6 +9,9 @@ import steps.AuthTestSteps;
 import steps.UserTestSteps;
 import utils.RandomDataGenerator;
 
+import static org.apache.http.HttpStatus.SC_UNAUTHORIZED;
+import static org.hamcrest.Matchers.equalTo;
+
 public class AuthTests {
     private AuthTestSteps authSteps;
     private UserTestSteps userSteps;
@@ -40,11 +43,20 @@ public class AuthTests {
     }
 
     @Test
-    @DisplayName("Вход с неверными логином и паролем")
-    @Description("Проверка ошибки при авторизации с неверными данными")
-    public void testLoginWithInvalidCredentials() {
-        User invalidUser = new User("invalid@gmail.com", "wrongpassword", null);
+    @DisplayName("Вход с неверным логином")
+    @Description("Проверка ошибки при авторизации с неверным email")
+    public void testLoginWithInvalidLogin() {
+        User invalidUser = new User("invalid@gmail.com", user.getPassword(), null);
         Response response = authSteps.loginUser(invalidUser);
-        authSteps.verifyLoginWithInvalidCredentials(response);
+        response.then().statusCode(SC_UNAUTHORIZED).body("message", equalTo("email or password are incorrect"));
+    }
+
+    @Test
+    @DisplayName("Вход с неверным паролем")
+    @Description("Проверка ошибки при авторизации с неверным паролем")
+    public void testLoginWithInvalidPassword() {
+        User invalidUser = new User(user.getEmail(), "wrongpassword", null);
+        Response response = authSteps.loginUser(invalidUser);
+        response.then().statusCode(SC_UNAUTHORIZED).body("message", equalTo("email or password are incorrect"));
     }
 }
